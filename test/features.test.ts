@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { aggregateDay, findings, mergeDays } from '../src/insights/aggregate.ts';
+import { aggregateDay, findings, fixStationNames, mergeDays } from '../src/insights/aggregate.ts';
 import { defaultPolicy, simulate } from '../src/sim/engine.ts';
 import { searchJourneys, transferProbability } from '../src/sim/journey.ts';
 import { hotspotsAt } from '../src/sim/live.ts';
@@ -63,6 +63,16 @@ describe('Verbindungssuche', () => {
 });
 
 describe('Lessons learned', () => {
+  it('führt gespeicherte Tage mit "Hbf" unter Stuttgart Hbf weiter', () => {
+    const s = { n: 1 } as never;
+    const old = { date: '20261101', trips: 1, sections: { 'Ulm Hbf|Hbf': s }, dwell: { Hbf: s }, origins: { Hbf: s, 'Ulm Hbf': s }, imports: {}, transfers: { 'Hbf|ICE 62|ICE 11': s }, lines: {}, departures: { 'Hbf|ICE 11': s } } as never;
+    const fixed = fixStationNames(old);
+    expect(Object.keys(fixed.sections)).toEqual(['Ulm Hbf|Stuttgart Hbf']);
+    expect(Object.keys(fixed.origins)).toEqual(['Stuttgart Hbf', 'Ulm Hbf']);
+    expect(Object.keys(fixed.transfers)).toEqual(['Stuttgart Hbf|ICE 62|ICE 11']);
+    expect(Object.keys(fixed.departures)).toEqual(['Stuttgart Hbf|ICE 11']);
+  });
+
   // Künstlicher Echtzeit-Tag: ein Abschnitt verliert immer 5 Minuten
   const T = m.trips.find((t) => t.stops.length >= 4)!;
   const sameSection = m.trips.filter((t) => t.stops.some((s, i) => s === T.stops[1] && t.stops[i + 1] === T.stops[2]));

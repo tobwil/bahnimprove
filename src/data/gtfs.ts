@@ -73,10 +73,20 @@ export function eachRow(text: string | undefined, fn: (get: (col: string) => str
   }
 }
 
+/** Städte, deren Hauptbahnhof im Feed ohne Stadt steht ("Hauptbahnhof", "Hauptbahnhof (oben)", "Hauptbahnhof (tief)") */
+const NAMELESS_HBF = [
+  { city: 'Stuttgart', lat: 48.784, lon: 9.182 },
+  { city: 'München', lat: 48.14, lon: 11.56 },
+];
+
 /** GTFS-Haltestellennamen sind uneinheitlich ("Mannheim, Hauptbahnhof", "S+U Berlin Hauptbahnhof" …). */
 export function cleanName(raw: string, lat: number, lon: number): string {
-  if (raw === 'Hauptbahnhof (oben)' && Math.abs(lat - 48.78) < 0.05 && Math.abs(lon - 9.18) < 0.05) return 'Stuttgart Hbf';
   let n = raw.trim();
+  if (/^(Hauptbahnhof|Hbf)( \(|$)/.test(n)) {
+    // Die Schreibweise wechselt (bis Oktober 2026 "Hauptbahnhof (oben)"), der Ort nicht
+    const at = NAMELESS_HBF.find((c) => Math.abs(lat - c.lat) < 0.05 && Math.abs(lon - c.lon) < 0.05);
+    if (at) n = `${at.city} ${n.replace(' (oben)', '')}`;
+  }
   const berlin = n.match(/^S(?:\+U)? (.+?) Bhf \((.+)\)$/);
   if (berlin) n = `${berlin[2]} ${berlin[1]}`;
   n = n.replace(/^S(?:\+U)? /, '');

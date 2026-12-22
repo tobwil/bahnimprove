@@ -4,7 +4,7 @@ import irisStations from '../public/data/iris-stations.json' with { type: 'json'
 import type { TripAlias } from '../src/data/alias.ts';
 import { addMessages, mergeReasons, parseIrisMessages, type ReasonDay } from '../src/insights/reasons.ts';
 import type { OverviewChunk, OverviewDelays, RegionalIndex, RegionalTile } from '../src/data/regional.ts';
-import { aggregateDay, findings, mergeDays, type DayAgg, type Insights } from '../src/insights/aggregate.ts';
+import { aggregateDay, findings, fixStationNames, mergeDays, type DayAgg, type Insights } from '../src/insights/aggregate.ts';
 import { extractGroups, fetchFeed } from '../src/realtime/feed.ts';
 import { currentDelays, mergeDay, renameTrips, type RealtimeDay } from '../src/realtime/types.ts';
 import { buildDayModel, categoryOf, type DayModel } from '../src/sim/model.ts';
@@ -149,7 +149,8 @@ export async function buildMissingAggregates(): Promise<string[]> {
 /** Alle gespeicherten Tagesverdichtungen (für Open Data). */
 export async function dayAggregates(): Promise<DayAgg[]> {
   const keys = (await aggStore().list({ prefix: 'day/' })).blobs.map((b) => b.key).sort();
-  return (await Promise.all(keys.map((k) => aggStore().get(k, { type: 'json' })))).filter(Boolean) as DayAgg[];
+  const days = (await Promise.all(keys.map((k) => aggStore().get(k, { type: 'json' })))).filter(Boolean) as DayAgg[];
+  return days.map(fixStationNames);
 }
 
 /** Lessons learned über die letzten Wochen; ohne abgeschlossene Tage vorläufig aus dem laufenden Tag. */

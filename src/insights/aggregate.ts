@@ -86,6 +86,23 @@ export interface DayAgg {
   departures: Record<string, Stat>;
 }
 
+/**
+ * Vom 31.10. bis zum 22.12.2026 hieß Stuttgart Hbf in den Tagesverdichtungen nur "Hbf" (neue Schreibweise
+ * im Feed, siehe cleanName). Beim Lesen umbenennen, damit der Bahnhof über alle Tage derselbe ist.
+ */
+export function fixStationNames(agg: DayAgg): DayAgg {
+  const fix = <T>(rec: Record<string, T>): Record<string, T> =>
+    Object.fromEntries(Object.entries(rec).map(([k, v]) => [k.split('|').map((p) => (p === 'Hbf' ? 'Stuttgart Hbf' : p)).join('|'), v]));
+  const out = { ...agg };
+  if (agg.sections) out.sections = fix(agg.sections);
+  if (agg.dwell) out.dwell = fix(agg.dwell);
+  if (agg.origins) out.origins = fix(agg.origins);
+  if (agg.imports) out.imports = fix(agg.imports);
+  if (agg.transfers) out.transfers = fix(agg.transfers);
+  if (agg.departures) out.departures = fix(agg.departures);
+  return out;
+}
+
 /** Verdichtet einen Tag. Nur beobachtete Werte zählen; Prognosen und Fahrten ohne Daten fallen weg. */
 export function aggregateDay(m: DayModel, r: SimResult): DayAgg {
   const agg: DayAgg = { date: m.date, trips: 0, arrivals: 0, punctual: 0, sections: {}, dwell: {}, origins: {}, imports: {}, transfers: {}, lines: {}, departures: {} };

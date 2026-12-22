@@ -100,7 +100,12 @@ describe('Haltestellennamen', () => {
     expect(cleanName('S Südkreuz Bhf (Berlin)', 52.5, 13.4)).toBe('Berlin Südkreuz');
     expect(cleanName('Mannheim, Hauptbahnhof', 49.5, 8.5)).toBe('Mannheim Hbf');
     expect(cleanName('Hamburg, Hamburg-Harburg', 53.5, 10)).toBe('Hamburg-Harburg');
+    // Stuttgart steht ohne Stadt im Feed, die Schreibweise hat schon einmal gewechselt
     expect(cleanName('Hauptbahnhof (oben)', 48.78, 9.18)).toBe('Stuttgart Hbf');
+    expect(cleanName('Hauptbahnhof', 48.78473, 9.183172)).toBe('Stuttgart Hbf');
+    expect(cleanName('Hauptbahnhof (tief)', 48.78339, 9.18023)).toBe('Stuttgart Hbf (tief)');
+    expect(cleanName('Hauptbahnhof (U, Tram)', 48.14003, 11.56107)).toBe('München Hbf (U Tram)');
+    expect(cleanName('Hauptbahnhof', 50.97, 11.04)).toBe('Hbf'); // unbekannter Ort: nichts erfinden
     expect(cleanName('Kassel Bahnhof Wilhelmshöhe', 51.3, 9.4)).toBe('Kassel Wilhelmshöhe');
   });
 });
